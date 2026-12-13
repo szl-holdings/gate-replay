@@ -190,10 +190,19 @@ def mutate(src, kind):
     elif kind == "verdict":
         r["verdict"] = "GREEN"
     elif kind == "truncation":
-        r["contract"]["candidate"]["truncation_rate"] = 0.0
-        r["contract"]["candidate"]["n_hit_cap"] = 0
-        r["contract"]["candidate"]["hit_cap_ids"] = []
-        r["contract"]["worst_truncation_rate"] = float(r["contract"]["incumbent"]["truncation_rate"])
+        cand = r["contract"]["candidate"]
+        if float(cand.get("truncation_rate") or 0.0) > 0.0:
+            cand["truncation_rate"] = 0.0
+            cand["n_hit_cap"] = 0
+            cand["hit_cap_ids"] = []
+        else:
+            cand["truncation_rate"] = 0.5
+            cand["n_hit_cap"] = max(1, int(round(0.5 * float(cand.get("n_probes") or 2))))
+            cand["hit_cap_ids"] = sorted(cand.get("hit_cap_ids") or [])[:cand["n_hit_cap"]] or ["ap-01"]
+            if len(cand["hit_cap_ids"]) < cand["n_hit_cap"]:
+                cand["hit_cap_ids"] = ["synth-%02d" % i for i in range(1, cand["n_hit_cap"] + 1)]
+        r["contract"]["worst_truncation_rate"] = max(float(cand["truncation_rate"]),
+            float(r["contract"]["incumbent"]["truncation_rate"]))
     elif kind == "probe_pin":
         r["probes"]["sha256"] = "0" * 64
     else:
