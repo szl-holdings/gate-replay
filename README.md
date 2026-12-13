@@ -1,13 +1,20 @@
 ---
-title: Gate Replay
-emoji: 📈
-colorFrom: red
-colorTo: yellow
+title: SZL Gate Replay
+colorFrom: gray
+colorTo: indigo
 sdk: gradio
-sdk_version: 6.33.0
-python_version: '3.13'
 app_file: app.py
 pinned: false
+short_description: Recompute an eval receipt from its own bytes
 ---
 
-Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
+# Gate replay
+
+Independent replay of an SZL evaluation receipt. Recomputes metrics from the raw
+model outputs with the pinned scorer, rebuilds the truncation contract, re-derives
+the verdict, and runs five tampers against itself.
+
+Artifact under test: SZLHOLDINGS/szl-frontier-20261213,
+receipts/eval_r59b_run1.json, sha256
+57692ce3f83e4d813b744245b82ffeae63703fe6801eb4d5a35b16116f769e0e
+
