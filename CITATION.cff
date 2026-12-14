@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+title: "gate-replay"
+abstract: "Source mirror of HF Space SZLHOLDINGS/gate-replay (estate GitHub/HF alignment 2026-12-13)"
+type: software
+authors:
+  - name: "SZL Holdings"
+repository-code: "https://github.com/szl-holdings/gate-replay"
+license: Apache-2.0
