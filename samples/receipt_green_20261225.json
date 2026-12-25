@@ -1,0 +1,84 @@
+{
+  "claim": {
+    "blocking": {},
+    "evidence_sha256": "8562526cdb91234f02cd7e029145589dcb86ca719425307cb399ddf03e733f53",
+    "samples_used": 4,
+    "serving_lanes": [
+      "cpu-box",
+      "gpu-local",
+      "gpu-rail",
+      "gpu-sov"
+    ],
+    "unproven_lanes": {},
+    "verdict": "GREEN",
+    "window_span_s": 8.0
+  },
+  "horizon_s": 600,
+  "required": [
+    "cpu-box",
+    "gpu-local",
+    "gpu-rail",
+    "gpu-sov"
+  ],
+  "required_model": "kimi-k3.1-pro:cloud",
+  "samples": [
+    {
+      "code": 401,
+      "lane": "gpu-local",
+      "model": "kimi-k3.1-pro:cloud",
+      "ms": 390,
+      "t": "2026-12-25T19:04:11Z"
+    },
+    {
+      "code": 401,
+      "lane": "gpu-rail",
+      "model": "kimi-k3.1-pro:cloud",
+      "ms": 401,
+      "t": "2026-12-25T19:04:12Z"
+    },
+    {
+      "code": 401,
+      "lane": "gpu-sov",
+      "model": "kimi-k3.1-pro:cloud",
+      "ms": 418,
+      "t": "2026-12-25T19:04:13Z"
+    },
+    {
+      "code": 200,
+      "lane": "cpu-box",
+      "model": "kimi-k3.1-pro:cloud",
+      "ms": 380,
+      "t": "2026-12-25T19:04:14Z"
+    },
+    {
+      "code": 200,
+      "lane": "gpu-local",
+      "model": "kimi-k3.1-pro:cloud",
+      "ms": 290,
+      "t": "2026-12-25T19:31:02Z"
+    },
+    {
+      "code": 200,
+      "lane": "gpu-rail",
+      "model": "kimi-k3.1-pro:cloud",
+      "ms": 327,
+      "t": "2026-12-25T19:31:03Z"
+    },
+    {
+      "code": 200,
+      "lane": "gpu-sov",
+      "model": "kimi-k3.1-pro:cloud",
+      "ms": 406,
+      "t": "2026-12-25T19:31:04Z"
+    },
+    {
+      "code": 200,
+      "lane": "cpu-box",
+      "model": "kimi-k3.1-pro:cloud",
+      "ms": 373,
+      "t": "2026-12-25T19:31:05Z"
+    }
+  ],
+  "schema": "szl.serve-readiness/1",
+  "verdict_at": "2026-12-25T19:31:10Z"
+}

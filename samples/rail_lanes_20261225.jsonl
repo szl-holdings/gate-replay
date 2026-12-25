@@ -1,0 +1,8 @@
+{"t":"2026-12-25T19:04:11Z","lane":"gpu-local","model":"kimi-k3.1-pro:cloud","code":401,"ms":390,"door":"gate"}
+{"t":"2026-12-25T19:04:12Z","lane":"gpu-rail","model":"kimi-k3.1-pro:cloud","code":401,"ms":401,"door":"gate"}
+{"t":"2026-12-25T19:04:13Z","lane":"gpu-sov","model":"kimi-k3.1-pro:cloud","code":401,"ms":418,"door":"gate"}
+{"t":"2026-12-25T19:04:14Z","lane":"cpu-box","model":"kimi-k3.1-pro:cloud","code":200,"ms":380,"door":"gate"}
+{"t":"2026-12-25T19:31:02Z","lane":"gpu-local","model":"kimi-k3.1-pro:cloud","code":200,"ms":290,"door":"gate"}
+{"t":"2026-12-25T19:31:03Z","lane":"gpu-rail","model":"kimi-k3.1-pro:cloud","code":200,"ms":327,"door":"gate"}
+{"t":"2026-12-25T19:31:04Z","lane":"gpu-sov","model":"kimi-k3.1-pro:cloud","code":200,"ms":406,"door":"gate"}
+{"t":"2026-12-25T19:31:05Z","lane":"cpu-box","model":"kimi-k3.1-pro:cloud","code":200,"ms":373,"door":"gate"}
