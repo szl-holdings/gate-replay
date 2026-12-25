@@ -123,10 +123,26 @@ def load_samples(rows):
     return samples
 
 
+def model_matches(seen, required):
+    """Compare a serving model name with the required one, tag-aware.
+
+    Ollama echoes the model without a routing tag it consumed (`:cloud`), so a
+    strict compare reports a mismatch on a lane that is serving exactly what was
+    asked for. A tag-stripped echo is accepted only when the stem is identical,
+    and the lane record carries `model_tag_stripped` so the relaxation stays
+    visible in the evidence instead of hiding inside a comparison.
+    """
+    if seen is None or required is None:
+        return seen == required
+    if seen == required:
+        return True
+    return seen == required.split(":", 1)[0]
+
+
 def classify(sample, required_model=None):
     """Map one sample to a lane reason. Auth outranks transport, by design."""
     code = sample["code"]
-    if required_model and sample["model"] != required_model:
+    if required_model and not model_matches(sample["model"], required_model):
         return "model_mismatch"
     if code in OK_CODES:
         return "serving"
@@ -226,6 +242,8 @@ def evaluate(rows, required, now, horizon_s=DEFAULT_HORIZON_S,
                           "age_s": round(max(age, 0.0), 3), "at": newest["at"],
                           "model": newest["model"], "samples": len(group)}
         used.append(newest)
+        if reason == "serving" and required_model and newest["model"] != required_model:
+            per_lane[lane]["model_tag_stripped"] = True
         if reason != "serving":
             blocking[reason].append(lane)
         earlier_codes = {s["code"] for s in group if s["t"] >= now_ts - timedelta(seconds=horizon_s)}
