@@ -128,7 +128,7 @@ def model_matches(seen, required):
 
     Ollama echoes the model without a routing tag it consumed (`:cloud`), so a
     strict compare reports a mismatch on a lane that is serving exactly what was
-    asked for. A tag-stripped echo is accepted only when the stem is identical,
+    asked for. Only the literal :cloud suffix may be omitted by the router,
     and the lane record carries `model_tag_stripped` so the relaxation stays
     visible in the evidence instead of hiding inside a comparison.
     """
@@ -136,7 +136,10 @@ def model_matches(seen, required):
         return seen == required
     if seen == required:
         return True
-    return seen == required.split(":", 1)[0]
+    if not isinstance(required, str) or not isinstance(seen, str):
+        return False
+    stem, separator, tag = required.rpartition(":")
+    return bool(separator and stem and tag == "cloud" and seen == stem)
 
 
 def classify(sample, required_model=None):

@@ -235,6 +235,23 @@ class StatusClasses(unittest.TestCase):
         v = sr.evaluate(log, ["gpu-local"], "2026-12-25T19:31:10Z", 600, required_model=MODEL)
         self.assertEqual(v["verdict"], "MODEL_MISMATCH")
 
+    def test_variant_tags_are_required_in_serving_evidence(self):
+        for required, seen in (("qwen3:8b", "qwen3"), ("qwen3:q4", "qwen3"),
+                               ("qwen3:latest", "qwen3"), ("qwen3:cloud:8b", "qwen3"),
+                               ("registry:5000/qwen3:8b", "registry")):
+            with self.subTest(required=required, seen=seen):
+                log = rows([("2026-12-25T19:31:02Z", "gpu-local", 200, 353)])
+                log[0]["model"] = seen
+                result = sr.evaluate(log, ["gpu-local"], "2026-12-25T19:31:10Z",
+                                     600, required_model=required)
+                self.assertEqual(result["verdict"], "MODEL_MISMATCH")
+                self.assertNotIn("model_tag_stripped", result["lanes"]["gpu-local"])
+                self.assertTrue(sr.model_matches(required, required))
+
+    def test_registry_port_is_part_of_the_model_identity(self):
+        self.assertTrue(sr.model_matches("registry:5000/kimi", "registry:5000/kimi:cloud"))
+        self.assertFalse(sr.model_matches("registry", "registry:5000/kimi:cloud"))
+
     def test_exact_echo_is_not_flagged_as_stripped(self):
         log = rows([("2026-12-25T19:31:02Z", "gpu-local", 200, 353)])
         v = sr.evaluate(log, ["gpu-local"], "2026-12-25T19:31:10Z", 600, required_model=MODEL)
