@@ -33,6 +33,18 @@ def _fetch(path):
         return r.read()
 
 
+def _fetch_pinned(which):
+    path, sha = RECEIPTS.get(which or DEFAULT, RECEIPTS[DEFAULT])
+    raw = _fetch(path)
+    got = hashlib.sha256(raw).hexdigest()
+    if got != sha:
+        raise ValueError(
+            "the file served at " + path + " is not the pinned artifact (" + got[:16] + "); "
+            "refusing to interpret unverified bytes"
+        )
+    return raw
+
+
 def _verify_bytes(raw):
     fd, tmp = tempfile.mkstemp(suffix=".json")
     os.close(fd)
@@ -59,16 +71,11 @@ def replay_choice(which, f):
                 return _verify_bytes(fh.read())
         except Exception as e:
             return [], "could not read that upload: " + repr(e), ""
-    path, sha = RECEIPTS.get(which or DEFAULT, RECEIPTS[DEFAULT])
     try:
-        raw = _fetch(path)
+        raw = _fetch_pinned(which)
+        return _verify_bytes(raw)
     except Exception as e:
-        return [], "could not fetch " + path + ": " + repr(e), ""
-    got = hashlib.sha256(raw).hexdigest()
-    rows, verdict, pins = _verify_bytes(raw)
-    if got != sha:
-        verdict = "the file served at " + path + " is not the pinned artifact (" + got[:16] + ") -> FAIL. " + verdict
-    return rows, verdict, pins
+        return [], "could not verify pinned receipt: " + repr(e), ""
 
 
 def replay_default():
@@ -76,11 +83,10 @@ def replay_default():
 
 
 def tamper(which):
-    path, sha = RECEIPTS.get(which or DEFAULT, RECEIPTS[DEFAULT])
     try:
-        raw = _fetch(path)
+        raw = _fetch_pinned(which)
     except Exception as e:
-        return "could not fetch " + path + ": " + repr(e)
+        return "could not verify pinned receipt: " + repr(e)
     fd, tmp = tempfile.mkstemp(suffix=".json")
     os.close(fd)
     with open(tmp, "wb") as f:
@@ -114,7 +120,9 @@ Two runs are packaged, and they fail for different reasons.
   against 0.9322, heldout abstention 0.8333 against 0.95, paired discrimination 0.625
   against 0.80. Measurable and not good enough.
 
-Both replay here from receipts in %s, and both refuse to replay if edited.
+Both replay here from receipts in %s, and both refuse to replay if edited. Remote bytes are
+checked against the pinned artifact digest before either replay or the tamper self-test interprets
+them; uploads are separately checked against the receipt's own scorer and probe pins.
 """ % REPO
 
 with gr.Blocks(title="SZL gate replay") as demo:
