@@ -216,6 +216,53 @@ class StatusClasses(unittest.TestCase):
         self.assertEqual(v["verdict"], "MODEL_MISMATCH")
         self.assertIn("gpu-local", v["blocking"]["model_mismatch"])
 
+    def test_routing_tag_stripped_echo_is_serving_and_disclosed(self):
+        """Measured 2026-12-25T23:00:28Z: a :cloud request answered "kimi-k3.1-pro".
+
+        The tag is a routing tag ollama consumes, so a strict compare calls a
+        serving lane a mismatch. Accepting it silently would be a bandaid; the
+        lane record has to say the echo came back tag-stripped.
+        """
+        log = rows([("2026-12-25T19:31:02Z", "gpu-local", 200, 353)])
+        log[0]["model"] = "kimi-k3.1-pro"
+        v = sr.evaluate(log, ["gpu-local"], "2026-12-25T19:31:10Z", 600, required_model=MODEL)
+        self.assertEqual(v["verdict"], "GREEN")
+        self.assertTrue(v["lanes"]["gpu-local"].get("model_tag_stripped"))
+
+    def test_same_stem_other_tag_is_still_a_mismatch(self):
+        log = rows([("2026-12-25T19:31:02Z", "gpu-local", 200, 353)])
+        log[0]["model"] = "kimi-k3.1-pro:q4"
+        v = sr.evaluate(log, ["gpu-local"], "2026-12-25T19:31:10Z", 600, required_model=MODEL)
+        self.assertEqual(v["verdict"], "MODEL_MISMATCH")
+
+    def test_variant_tags_are_required_in_serving_evidence(self):
+        for required, seen in (("qwen3:8b", "qwen3"), ("qwen3:q4", "qwen3"),
+                               ("qwen3:latest", "qwen3"), ("qwen3:cloud:8b", "qwen3"),
+                               ("registry:5000/qwen3:8b", "registry")):
+            with self.subTest(required=required, seen=seen):
+                log = rows([("2026-12-25T19:31:02Z", "gpu-local", 200, 353)])
+                log[0]["model"] = seen
+                result = sr.evaluate(log, ["gpu-local"], "2026-12-25T19:31:10Z",
+                                     600, required_model=required)
+                self.assertEqual(result["verdict"], "MODEL_MISMATCH")
+                self.assertNotIn("model_tag_stripped", result["lanes"]["gpu-local"])
+                self.assertTrue(sr.model_matches(required, required))
+
+    def test_registry_port_is_part_of_the_model_identity(self):
+        self.assertTrue(sr.model_matches("registry:5000/kimi", "registry:5000/kimi:cloud"))
+        self.assertFalse(sr.model_matches("registry", "registry:5000/kimi:cloud"))
+
+    def test_exact_echo_is_not_flagged_as_stripped(self):
+        log = rows([("2026-12-25T19:31:02Z", "gpu-local", 200, 353)])
+        v = sr.evaluate(log, ["gpu-local"], "2026-12-25T19:31:10Z", 600, required_model=MODEL)
+        self.assertNotIn("model_tag_stripped", v["lanes"]["gpu-local"])
+
+    def test_model_matches_requires_identical_stem(self):
+        self.assertTrue(sr.model_matches("kimi-k3.1-pro", MODEL))
+        self.assertFalse(sr.model_matches("kimi-k3.2-pro", MODEL))
+        self.assertFalse(sr.model_matches("kimi-k3.1-pro:q4", MODEL))
+        self.assertFalse(sr.model_matches(None, MODEL))
+
     def test_unproven_dominates_blocked_but_still_reports_what_was_seen(self):
         log = rows([
             ("2026-12-25T19:31:02Z", "gpu-local", 401, 12),
